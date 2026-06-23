@@ -1,160 +1,197 @@
-# Blockchain-Based Voting System
+# 🗳️ Blockchain-Based Voting System
 
-A secure, transparent, decentralized voting platform using Solidity smart contracts on Sepolia Testnet, Node.js backend, React frontend, and MongoDB Atlas.
+A secure, decentralized e-voting platform with multi-factor authentication built on Ethereum. Voters authenticate using password, email OTP, and face recognition before casting their vote on a smart contract — ensuring tamper-proof, transparent elections.
 
 ---
 
-## Tech Stack
+## ✨ Features
+
+- 🔐 **3-Factor Authentication** — Password + Email OTP + Face Recognition (DeepFace)
+- ⛓️ **On-Chain Voting** — Each wallet can vote exactly once, enforced by smart contract
+- 🪪 **MetaMask Integration** — Voters connect their Ethereum wallet to cast votes
+- 📊 **Live Results** — Real-time vote count from blockchain state
+- 👤 **Admin Panel** — Add candidates, open/close election, view results
+- 🧠 **Face Verification Service** — Python microservice using DeepFace library
+- 🔒 **JWT Auth** — Secure session management between frontend and backend
+
+---
+
+## 🛠️ Tech Stack
 
 | Layer | Technology |
-|---|---|
-| Blockchain | Solidity · Hardhat · Sepolia Testnet · ethers.js |
-| Wallet | MetaMask |
-| Backend | Node.js · Express · MongoDB Atlas · DeepFace (face recognition) |
-| Frontend | React (Vite) · Tailwind CSS · Axios |
-| Auth | JWT · OTP (email) · Face Recognition |
-| Hosting | Vercel (frontend) · Render (backend) |
+|-------|------------|
+| Smart Contract | Solidity, Hardhat, Sepolia Testnet |
+| Wallet | MetaMask, ethers.js |
+| Frontend | React (Vite), JavaScript, CSS |
+| Backend | Node.js, Express.js, JWT |
+| Database | MongoDB Atlas, Mongoose |
+| Face Recognition | Python, DeepFace, Flask |
+| Deployment | Vercel (frontend) · Render (backend + face service) |
 
 ---
 
-## Project Structure
+## 🏗️ Architecture
 
 ```
-blockchain-voting/
-├── backend/          # Node.js + Express API
-├── frontend/         # React (Vite) app
-├── blockchain/       # Hardhat smart contracts
-└── README.md
+┌─────────────────────────────────────────────────────────┐
+│                      Voter Flow                         │
+│                                                         │
+│  1. Register/Login  →  Password Auth (Node.js/JWT)      │
+│  2. Email OTP       →  OTP verification (Nodemailer)    │
+│  3. Face Scan       →  Python DeepFace microservice     │
+│  4. Connect Wallet  →  MetaMask + ethers.js             │
+│  5. Cast Vote       →  Solidity Smart Contract          │
+│  6. View Results    →  Live from blockchain state       │
+└─────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Quick Start
+## 📁 Project Structure
 
-### 1. Prerequisites
-- Node.js >= 18
-- Python 3.8+ (for DeepFace)
+```
+Blockchain-Voting-System/
+├── blockchain/            # Solidity smart contracts
+│   ├── contracts/
+│   │   └── Voting.sol
+│   ├── scripts/
+│   │   └── deploy.js
+│   └── hardhat.config.js
+├── frontend/              # React (Vite)
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── utils/         # ethers.js helpers
+│   │   └── App.jsx
+│   └── package.json
+├── backend/               # Node.js + Express API
+│   ├── routes/
+│   ├── models/
+│   ├── middleware/
+│   └── server.js
+├── face_service/          # Python face recognition
+│   ├── app.py             # Flask API
+│   └── requirements.txt
+└── .gitignore
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js >= 16
+- Python >= 3.8
 - MongoDB Atlas account
 - MetaMask browser extension
-- Infura or Alchemy account (Sepolia RPC)
+- Sepolia testnet ETH (from a faucet)
 
-### 2. Environment Setup
+### 1. Clone the repository
 
-**Backend** — create `backend/.env`:
-```env
-PORT=5000
-MONGODB_URI=your_mongodb_atlas_uri
-JWT_SECRET=your_jwt_secret_key
-JWT_EXPIRES_IN=7d
-EMAIL_HOST=smtp.gmail.com
-EMAIL_PORT=587
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASS=your_app_password
-FRONTEND_URL=http://localhost:5173
-FACE_SERVICE_URL=http://localhost:8000
-```
-
-**Blockchain** — create `blockchain/.env`:
-```env
-SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/YOUR_PROJECT_ID
-PRIVATE_KEY=your_metamask_private_key_without_0x
-ETHERSCAN_API_KEY=optional_for_verification
-```
-
-**Frontend** — create `frontend/.env`:
-```env
-VITE_API_URL=http://localhost:5000/api
-VITE_CONTRACT_ADDRESS=deployed_contract_address
-```
-
-### 3. Install Dependencies
 ```bash
-# Backend
-cd backend && npm install
-
-# Frontend
-cd frontend && npm install
-
-# Blockchain
-cd blockchain && npm install
+git clone https://github.com/913122104047-HARISH-V/Final_Year_Project-Blockchain-Voting-System-.git
+cd Final_Year_Project-Blockchain-Voting-System-
 ```
 
-### 4. Deploy Smart Contract
+### 2. Smart Contract deployment
+
 ```bash
 cd blockchain
+npm install
+```
+
+Create `blockchain/.env`:
+```
+SEPOLIA_RPC_URL=your_alchemy_or_infura_sepolia_url
+PRIVATE_KEY=your_metamask_wallet_private_key
+```
+
+```bash
 npx hardhat compile
 npx hardhat run scripts/deploy.js --network sepolia
-# Copy the deployed contract address into frontend/.env
 ```
 
-### 5. Run Backend
+Copy the deployed contract address — you'll need it in the frontend.
+
+### 3. Face Recognition Service (Python)
+
+```bash
+cd face_service
+pip install -r requirements.txt
+python app.py
+```
+
+Runs at `http://localhost:5001`
+
+### 4. Backend setup
+
 ```bash
 cd backend
-npm run dev
+npm install
 ```
 
-### 6. Run Frontend
+Create `backend/.env`:
+```
+PORT=5000
+MONGODB_URI=your_mongodb_atlas_uri
+JWT_SECRET=your_jwt_secret
+EMAIL_USER=your_gmail
+EMAIL_PASS=your_gmail_app_password
+FACE_SERVICE_URL=http://localhost:5001
+```
+
+```bash
+npm start
+```
+
+### 5. Frontend setup
+
 ```bash
 cd frontend
+npm install
+```
+
+Create `frontend/.env`:
+```
+VITE_API_URL=http://localhost:5000/api
+VITE_CONTRACT_ADDRESS=your_deployed_contract_address
+```
+
+```bash
 npm run dev
 ```
 
-### 7. Initialize Admin (First Time Only)
-- Visit `http://localhost:5173/setup-admin`
-- Fill in admin name, email, password, upload photo
-- This route is disabled after first admin is created
+App runs at `http://localhost:5173`
 
 ---
 
-## Workflow
+## 🔑 How It Works
 
-1. **Admin** logs in → OTP → face verify → connects MetaMask
-2. **Admin** creates states, constituencies, voters
-3. **Admin** creates election, adds parties & candidates, starts election
-4. **Voter** logs in → OTP → face verify → connects MetaMask
-5. **Voter** selects candidate → MetaMask popup → on-chain vote
-6. Election ends (auto or manual) → results computed from blockchain → published
-
----
-
-## Security Features
-
-- Multi-factor auth: Password + OTP + Face Recognition
-- Face embeddings stored as vectors (not raw images)
-- Votes stored immutably on Ethereum blockchain
-- VOTE_TRACKING prevents double voting
-- Wallet binding ensures one-wallet-one-voter
-- JWT tokens with expiry for all sessions
+1. **Register** — User creates account with email and uploads a face photo
+2. **Login** — Enter password → receive email OTP → pass face scan
+3. **Connect Wallet** — MetaMask pops up to link Ethereum wallet
+4. **Vote** — Select candidate and submit; transaction sent to smart contract
+5. **Results** — Anyone can view live vote counts directly from the blockchain
 
 ---
 
-## Database Collections
+## 📜 Smart Contract
 
-- `states` · `constituencies` · `admins` · `voters`
-- `wallet_bindings` · `elections` · `election_constituencies`
-- `parties` · `candidates` · `vote_tracking` · `verification_logs`
+`Voting.sol` — Key functions:
 
----
-
-## Smart Contract
-
-The `VotingSystem.sol` contract handles:
-- Election creation (admin only)
-- Candidate registration
-- Vote casting (one vote per wallet per election)
-- Vote count retrieval
-
----
-
-## Deployment
-
-**Frontend → Vercel**
-```bash
-cd frontend && npm run build
-# Deploy dist/ to Vercel
+```solidity
+function addCandidate(string memory name) public onlyAdmin
+function castVote(uint candidateId) public hasNotVoted
+function getResults() public view returns (Candidate[] memory)
 ```
 
-**Backend → Render**
-- Connect GitHub repo to Render
-- Set environment variables in Render dashboard
-- Deploy as Web Service with `npm start`
+- `onlyAdmin` modifier restricts election management to the deployer
+- `hasNotVoted` prevents double voting per wallet address
+- All votes permanently stored on-chain — immutable and transparent
+
+---
+
+## 👨‍💻 Author
+
+**Harish V** — Final Year CSE, VCET  
+[GitHub](https://github.com/913122104047-HARISH-V) · [LinkedIn](https://linkedin.com/in/harish-v-a19137265)
